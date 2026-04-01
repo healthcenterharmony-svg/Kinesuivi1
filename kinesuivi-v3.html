@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KinéSuivi Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sage:#4a7c6f;--sage-d:#2d5248;--sage-l:#6a9e8f;
+  --cream:#f7f3ed;--warm:#e8dfd3;--border:#e2ddd7;
+  --text:#1a1a1a;--muted:#7a7269;--card:#fff;
+  --accent:#c17f3e;--accent-l:#f0c98a;
+  --red:#c0392b;--green:#27ae60;--blue:#2980b9;
+  --ink:#1c2b3a;--ink-l:#2c4a63;--gold:#d4a843;--gold-l:#f5e4b0;
+  --sh:0 2px 16px rgba(74,124,111,.10);--sh-l:0 8px 40px rgba(74,124,111,.15);
+  --r:16px;--rs:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* SPACE SWITCHER */
+.sw{display:flex;background:var(--sage-d);padding:6px 16px 0}
+.st{flex:1;padding:9px 8px 10px;text-align:center;font-size:.78rem;font-weight:700;letter-spacing:.3px;cursor:pointer;border:none;background:none;color:rgba(255,255,255,.5);border-bottom:3px solid transparent;transition:all .2s}
+.st.on{color:#fff;border-bottom-color:var(--accent-l)}
+.st.ct.on{border-bottom-color:var(--gold)}
+
+/* TOPBAR */
+.tb{color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.tb.s{background:var(--sage-d)}.tb.c{background:var(--ink)}
+.logo{font-family:'DM Serif Display',serif;font-size:1.2rem}
+.logo span{color:var(--accent-l)}.logo .cg{color:var(--gold)}
+.tbd{font-size:.72rem;color:rgba(255,255,255,.6)}
+
+/* SPACES & PAGES */
+.sp{display:none}.sp.on{display:block}
+.pg{display:none;padding:14px 13px 90px;animation:fi .18s ease}.pg.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* BOTTOM NAV */
+.bn{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 20px rgba(0,0,0,.07)}
+.bn.dk{background:var(--ink);border-top-color:#2c4a63}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 3px 7px;cursor:pointer;border:none;background:none;color:var(--muted);font-size:.6rem;font-weight:600;letter-spacing:.3px;transition:color .2s;gap:3px}
+.nb.on{color:var(--sage)}.bn.dk .nb{color:rgba(255,255,255,.4)}.bn.dk .nb.on{color:var(--gold)}
+.nb svg{width:20px;height:20px}
+
+/* TYPOGRAPHY */
+.h1{font-family:'DM Serif Display',serif;font-size:1.45rem;color:var(--sage-d);margin-bottom:2px}
+.h1.ck{color:var(--ink)}.sub{font-size:.78rem;color:var(--muted);margin-bottom:16px}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--r);padding:13px;box-shadow:var(--sh);margin-bottom:10px;border:1px solid var(--border)}
+.card.dk{background:var(--ink);color:#fff;border-color:var(--ink-l)}
+
+/* STATS */
+.sr{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.sc{border-radius:var(--rs);padding:11px 7px;text-align:center;color:#fff}
+.sc.a{background:var(--sage-d)}.sc.b{background:var(--sage)}.sc.c{background:var(--accent)}
+.sc.d{background:var(--ink)}.sc.e{background:var(--gold);color:var(--ink)}.sc.f{background:var(--red)}
+.sn{font-family:'DM Serif Display',serif;font-size:1.6rem;line-height:1}
+.sl{font-size:.65rem;opacity:.85;margin-top:1px;font-weight:600}
+
+/* PATIENT LIST */
+.pi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.pi:last-child{border-bottom:none}
+.av{width:38px;height:38px;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.9rem;flex-shrink:0;font-family:'DM Serif Display',serif}
+.av.f{background:var(--accent)}
+.pn{font-weight:600;font-size:.9rem}.pm{font-size:.72rem;color:var(--muted)}
+
+/* SEARCH */
+.sw2{position:relative;margin-bottom:13px}
+.sw2 svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px}
+.si{width:100%;padding:9px 10px 9px 33px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:.86rem;font-family:inherit;background:var(--card);color:var(--text);outline:none;transition:border .2s}
+.si:focus{border-color:var(--sage)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:var(--rs);font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:all .18s}
+.btn svg{width:15px;height:15px}
+.bp{background:var(--sage);color:#fff}.bp:active{background:var(--sage-d)}
+.bdk{background:var(--ink);color:#fff}.bgo{background:var(--gold);color:var(--ink)}
+.bg{background:transparent;color:var(--sage);border:1.5px solid var(--sage)}
+.bd2{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.bsm{padding:6px 11px;font-size:.76rem}.bfw{width:100%;justify-content:center}
+
+/* TAGS */
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.68rem;font-weight:700}
+.tg{background:#e2f0ed;color:var(--sage-d)}.tr{background:#fdecea;color:#c0392b}
+.ta{background:#fff4e0;color:#9c6a00}.tb2{background:#e8f0ff;color:#2c5fb3}
+.tv{background:#e8f8ef;color:#1e7d45}.tgo{background:var(--gold-l);color:#7a5200}
+
+/* FORMS */
+.fg{margin-bottom:12px}
+.fl{font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;display:block}
+.fi,.fs,.fta{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:.87rem;font-family:inherit;color:var(--text);background:var(--card);outline:none;transition:border .2s}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--sage)}.fta{resize:vertical;min-height:75px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-end;justify-content:center}
+.mo.on{display:flex}
+.md{background:var(--cream);border-radius:24px 24px 0 0;padding:20px 16px 38px;width:100%;max-height:92vh;overflow-y:auto;animation:su .23s ease}
+.md.dk{background:var(--ink);color:#fff}
+.md.dk .fl{color:rgba(255,255,255,.55)}
+.md.dk .fi,.md.dk .fs,.md.dk .fta{background:#253545;border-color:#3a5570;color:#fff}
+@keyframes su{from{transform:translateY(55px);opacity:0}to{transform:translateY(0);opacity:1}}
+.mh{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.md.dk .mh{background:rgba(255,255,255,.2)}
+.mt2{font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--sage-d);margin-bottom:14px}
+.md.dk .mt2{color:var(--gold)}
+
+/* RDV */
+.ri{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--border);cursor:pointer}
+.ri:last-child{border-bottom:none}
+.rt{font-weight:700;font-size:.83rem;color:var(--sage);min-width:44px}
+.rn{font-weight:600;font-size:.88rem}.rm{font-size:.72rem;color:var(--muted)}
+.rd{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.kn{background:var(--sage)}.os{background:var(--accent)}.sp2{background:var(--blue)}.dm{background:#8e44ad}
+
+/* NOTES */
+.nc{padding:10px;border-left:3px solid var(--sage);background:#f0f6f4;border-radius:0 var(--rs) var(--rs) 0;margin-bottom:8px}
+.nd{font-size:.68rem;color:var(--muted);margin-bottom:3px}.nt{font-size:.83rem;line-height:1.55}
+
+/* DETAIL */
+.dh{background:var(--sage-d);border-radius:var(--r);padding:16px;color:#fff;margin-bottom:13px;display:flex;gap:12px;align-items:center}
+.da{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:1.3rem;color:#fff;flex-shrink:0}
+.tabs{display:flex;gap:5px;margin-bottom:13px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tbb{padding:5px 12px;border-radius:20px;font-size:.76rem;font-weight:600;cursor:pointer;border:none;white-space:nowrap;background:var(--warm);color:var(--muted);transition:all .18s}
+.tbb.on{background:var(--sage);color:#fff}
+.tc{display:none}.tc.on{display:block;animation:fi .2s}
+.pb{height:7px;background:var(--warm);border-radius:4px;overflow:hidden;margin:6px 0}
+.pf{height:100%;background:var(--sage);border-radius:4px;transition:width .4s}
+
+/* EXERCICES */
+.rc{display:inline-flex;align-items:center;padding:6px 12px;border-radius:20px;font-size:.76rem;font-weight:600;cursor:pointer;border:2px solid var(--border);background:#fff;color:var(--muted);transition:all .18s;white-space:nowrap}
+.rc.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+.rsc{display:flex;gap:6px;overflow-x:auto;padding-bottom:5px;margin-bottom:13px;scrollbar-width:none}
+.rsc::-webkit-scrollbar{display:none}
+.lv{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:3px}
+.lv.d{background:#27ae60}.lv.i{background:#f39c12}.lv.a{background:#e74c3c}
+.ec{background:#fff;border:1px solid var(--border);border-radius:var(--rs);padding:11px;margin-bottom:8px;cursor:pointer;transition:all .18s;display:flex;gap:10px;align-items:flex-start}
+.ec:active{background:#f0f6f4;border-color:var(--sage)}
+.ec.sel{border-color:var(--sage);background:#e8f5f1;border-width:2px}
+.et{width:48px;height:48px;border-radius:8px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;overflow:hidden}
+.et video{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.en{font-weight:700;font-size:.86rem;margin-bottom:2px}.em{font-size:.71rem;color:var(--muted)}
+.eck{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .15s}
+.ec.sel .eck{background:var(--sage);border-color:var(--sage);color:#fff}
+
+/* AI BOX */
+.aib{background:linear-gradient(135deg,var(--sage-d),#1a3d35);border-radius:var(--r);padding:14px;color:#fff;margin-bottom:13px}
+.ait{font-size:.8rem;font-weight:700;opacity:.8;margin-bottom:7px;display:flex;align-items:center;gap:6px}
+.aii{background:rgba(255,255,255,.12);border-radius:7px;padding:7px 10px;margin-bottom:5px;font-size:.8rem;cursor:pointer;display:flex;align-items:center;gap:7px}
+.aii:active{background:rgba(255,255,255,.22)}
+
+/* COMPTA */
+.ir{display:flex;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.ir:last-child{border-bottom:none}
+.ia{font-family:'DM Serif Display',serif;font-size:1.05rem;font-weight:700;min-width:56px;text-align:right}
+.ia.p{color:var(--green)}.ia.u{color:var(--red)}
+.pb2{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0}
+.pb2.p{background:#e8f8ef;color:var(--green)}.pb2.u{background:#fdecea;color:var(--red)}
+.mb{margin-bottom:9px}
+.ml{display:flex;justify-content:space-between;font-size:.76rem;margin-bottom:3px}
+.mr{height:9px;background:var(--warm);border-radius:5px;overflow:hidden}
+.mf{height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:5px;transition:width .5s}
+.chr{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--border)}
+.chr:last-child{border-bottom:none}
+.ba{font-family:'DM Serif Display',serif;font-size:2rem;color:var(--gold);line-height:1}
+
+/* WA */
+.wt{background:#fff;border-radius:var(--rs);padding:9px 11px;font-size:.8rem;line-height:1.55;border:1px solid #d0ead9;margin-bottom:7px;color:#2c3e50;cursor:pointer;transition:background .15s}
+.wt:active{background:#f0fdf4}.wt strong{color:#1a5c35}
+
+/* IMPORT */
+.dz{border:2.5px dashed var(--sage);border-radius:var(--r);padding:26px 14px;text-align:center;background:#f0f6f4;cursor:pointer;margin-bottom:13px}
+.dz h3{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--sage-d);margin:7px 0 5px}
+.dz p{font-size:.77rem;color:var(--muted);line-height:1.5}
+.al{background:var(--sage-d);color:#fff;border-radius:var(--r);padding:16px;text-align:center;margin-bottom:13px;display:none}
+.al.on{display:block}
+.ad{display:inline-flex;gap:5px;margin-top:9px}
+.ad span{width:7px;height:7px;border-radius:50%;background:var(--accent-l);animation:db 1.2s infinite}
+.ad span:nth-child(2){animation-delay:.2s}.ad span:nth-child(3){animation-delay:.4s}
+@keyframes db{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+.irc{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:9px}
+.irh{background:var(--sage);color:#fff;padding:9px 13px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:.85rem}
+.irb{padding:11px 13px}
+.hts{background:#fff8f0;border:1.5px solid #f0d8b0;border-radius:var(--r);padding:12px;margin-bottom:13px}
+.hs{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #f0d8b0;font-size:.79rem}
+.hs:last-child{border-bottom:none}
+.hsn{width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.67rem;font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* VOICE */
+.vb{width:62px;height:62px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;margin:0 auto;box-shadow:0 4px 20px rgba(74,124,111,.35);transition:all .2s}
+.vb.rec{background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.4)}50%{box-shadow:0 0 0 13px rgba(192,57,43,0)}}
+.vb svg{width:26px;height:26px}
+
+/* FAB */
+.fab{position:fixed;bottom:74px;right:14px;width:48px;height:48px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(74,124,111,.4);cursor:pointer;border:none;z-index:90;transition:all .18s}
+.fab.ck{background:var(--gold)}.fab:active{transform:scale(.93)}.fab svg{width:21px;height:21px}
+
+/* MISC */
+.dv{height:1px;background:var(--border);margin:11px 0}
+.fx{display:flex;align-items:center;gap:8px}
+.fb{display:flex;align-items:center;justify-content:space-between}
+.es{text-align:center;padding:32px 14px;color:var(--muted)}
+.es svg{width:42px;height:42px;margin-bottom:9px;color:var(--border)}.es p{font-size:.83rem}
+#toast{display:none;position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#1a5c35;color:#fff;padding:8px 16px;border-radius:20px;font-size:.8rem;font-weight:600;z-index:300;animation:fi .2s}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="sw">
+  <button class="st on" id="ts" onclick="switchSp('soins')">🏥 SOINS &amp; SUIVI</button>
+  <button class="st ct" id="tc" onclick="switchSp('compta')">💰 COMPTABILITÉ</button>
+</div>
+
+<!-- ═══════════ ESPACE SOINS ═══════════ -->
+<div class="sp on" id="sp-soins">
+  <div class="tb s"><div class="logo">Kiné<span>Suivi</span></div><div class="tbd" id="tDate"></div></div>
+
+  <!-- Accueil -->
+  <div class="pg on" id="pg-home">
+    <div class="h1">Bonjour, Harmony 👋</div><div class="sub">Tableau de bord du jour</div>
+    <div class="sr">
+      <div class="sc a"><div class="sn" id="sNbP">0</div><div class="sl">Patients</div></div>
+      <div class="sc b"><div class="sn" id="sNbT">0</div><div class="sl">Aujourd'hui</div></div>
+      <div class="sc c"><div class="sn" id="sNbW">0</div><div class="sl">Semaine</div></div>
+    </div>
+    <div class="card">
+      <div class="fb" style="margin-bottom:10px"><div style="font-weight:700;font-size:.87rem">Prochains RDV</div><span class="tag tg" style="cursor:pointer" onclick="showPg('agenda')">Voir tout</span></div>
+      <div id="hRdv"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:.87rem;margin-bottom:10px">📲 Rappels WhatsApp</div>
+      <div id="hWa"></div>
+    </div>
+  </div>
+
+  <!-- Patients -->
+  <div class="pg" id="pg-patients">
+    <div class="h1">Patients</div><div class="sub">Dossiers et suivi clinique</div>
+    <div class="sw2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input class="si" id="pSch" placeholder="Rechercher…" oninput="filterPts()"></div>
+    <div id="ptList"></div>
+  </div>
+
+  <!-- Détail -->
+  <div class="pg" id="pg-detail">
+    <button class="btn bg bsm" onclick="showPg('patients')" style="margin-bottom:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="15"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Retour</button>
+    <div id="detC"></div>
+  </div>
+
+  <!-- Agenda -->
+  <div class="pg" id="pg-agenda">
+    <div class="h1">Agenda</div><div class="sub">RDV à venir</div>
+    <div id="agC"></div>
+  </div>
+
+  <!-- Exercices -->
+  <div class="pg" id="pg-exercices">
+    <div class="h1">Bibliothèque</div><div class="sub">Exercices par région &amp; niveau</div>
+    <div class="sw2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input class="si" id="eSch" placeholder="Rechercher un exercice…" oninput="renderExos()"></div>
+    <div class="rsc" id="rsc"></div>
+    <div id="exoL"></div>
+  </div>
+
+  <!-- Messages -->
+  <div class="pg" id="pg-messages">
+    <div class="h1">Messages</div><div class="sub">Modèles WhatsApp</div>
+    <div style="background:#e8f8ef;border-radius:var(--r);padding:10px 12px;border:1px solid #b8dfc9;margin-bottom:13px;font-size:.78rem;color:#2c5f3d">💡 Appuyez sur un modèle → texte copié → collez dans WhatsApp</div>
+    <div style="font-weight:700;font-size:.86rem;margin:0 0 8px">Rappel RDV (veille)</div>
+    <div class="wt" onclick="cpTpl(this)">Bonjour <strong>[Prénom]</strong> ! 👋 Je vous rappelle votre RDV demain <strong>[Jour]</strong> à <strong>[Heure]</strong>. En cas d'empêchement, merci de me prévenir 24h avant. À bientôt 🌿</div>
+    <div style="font-weight:700;font-size:.86rem;margin:11px 0 8px">Rappel RDV (2h avant)</div>
+    <div class="wt" onclick="cpTpl(this)">Bonjour <strong>[Prénom]</strong> 🌿 Votre séance est dans 2h (<strong>[Heure]</strong>). Pensez à bien vous hydrater. À tout de suite !</div>
+    <div style="font-weight:700;font-size:.86rem;margin:11px 0 8px">Suivi post-séance</div>
+    <div class="wt" onclick="cpTpl(this)">Bonjour <strong>[Prénom]</strong> 😊 Comment vous sentez-vous après la séance d'hier ? Des douleurs, des améliorations ? Votre retour m'aide à adapter votre programme 🙏</div>
+    <div style="font-weight:700;font-size:.86rem;margin:11px 0 8px">Programme d'exercices</div>
+    <div class="wt" onclick="cpTpl(this)">Bonjour <strong>[Prénom]</strong> 🏃 Vos exercices du jour :
+✅ <strong>[Exercice 1]</strong> — [X] fois/jour
+✅ <strong>[Exercice 2]</strong> — [X] fois/jour
+En cas de douleur, arrêtez et contactez-moi. Courage 💪</div>
+    <div style="font-weight:700;font-size:.86rem;margin:11px 0 8px">Rappel paiement</div>
+    <div class="wt" onclick="cpTpl(this)">Bonjour <strong>[Prénom]</strong>, concernant le règlement de votre séance du <strong>[Date]</strong> — montant : <strong>[Montant]€</strong>. Virement : <strong>[IBAN]</strong> ou espèces au prochain RDV. Merci 🙏</div>
+    <div id="toast">✅ Copié !</div>
+  </div>
+
+  <!-- Notes vocales -->
+  <div class="pg" id="pg-notes">
+    <div class="h1">Notes vocales</div><div class="sub">Dictée post-séance</div>
+    <div class="card">
+      <div style="font-weight:700;font-size:.86rem;margin-bottom:10px">Patient</div>
+      <select class="fs" id="vPat"><option value="">— Choisir —</option></select>
+    </div>
+    <div class="card">
+      <div style="text-align:center;padding:14px 0">
+        <button class="vb" id="vBtn" onclick="toggleRec()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:7px" id="vSt">Appuyez pour dicter</div>
+      </div>
+      <div class="dv"></div>
+      <div class="fg"><label class="fl">Transcription / Note</label><textarea class="fta" id="vTxt" placeholder="La transcription apparaît ici, ou écrivez directement…" style="min-height:100px"></textarea></div>
+      <div class="fr">
+        <div class="fg" style="margin-bottom:0"><label class="fl">Date</label><input type="date" class="fi" id="vDate"></div>
+        <div class="fg" style="margin-bottom:0"><label class="fl">Type</label><select class="fs" id="vType"><option>Kinésithérapie</option><option>Ostéopathie</option><option>Sport perf.</option><option>Bilan</option></select></div>
+      </div>
+      <button class="btn bp bfw" style="margin-top:11px" onclick="saveNote()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/></svg>Enregistrer la note
+      </button>
+    </div>
+    <div id="recentNotes"></div>
+  </div>
+
+  <!-- Import WhatsApp -->
+  <div class="pg" id="pg-import">
+    <div class="h1">Import WhatsApp</div><div class="sub">Analysez vos conversations avec l'IA</div>
+    <div class="hts">
+      <div style="font-weight:700;font-size:.83rem;color:#9c6a00;margin-bottom:8px">📱 Comment exporter depuis WhatsApp ?</div>
+      <div class="hs"><div class="hsn">1</div><div>Ouvrez la conversation du patient</div></div>
+      <div class="hs"><div class="hsn">2</div><div>3 points → <strong>Plus</strong> → <strong>Exporter la discussion</strong></div></div>
+      <div class="hs"><div class="hsn">3</div><div>Choisissez <strong>Sans médias</strong> → fichier .txt</div></div>
+      <div class="hs"><div class="hsn">4</div><div>Partagez le fichier ici via le bouton ci-dessous</div></div>
+    </div>
+    <div class="dz" onclick="document.getElementById('waFile').click()">
+      <div style="font-size:2rem">💬</div>
+      <h3>Importer un fichier .txt WhatsApp</h3>
+      <p>Toutes les données restent sur votre appareil</p>
+      <button class="btn bp" style="margin-top:11px;pointer-events:none">Choisir un fichier</button>
+    </div>
+    <input type="file" id="waFile" accept=".txt" style="display:none" onchange="importWA(event)">
+    <div class="al" id="aiLoad">
+      <div style="font-size:.97rem;font-weight:700">🤖 Analyse IA en cours…</div>
+      <div style="font-size:.78rem;opacity:.8;margin-top:4px">Extraction des infos, sensations, exercices, RDV…</div>
+      <div class="ad"><span></span><span></span><span></span></div>
+    </div>
+    <div id="impRes"></div>
+  </div>
+
+  <nav class="bn" id="bnS">
+    <button class="nb on" id="nb-home" onclick="showPg('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Accueil</button>
+    <button class="nb" id="nb-patients" onclick="showPg('patients')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Patients</button>
+    <button class="nb" id="nb-agenda" onclick="showPg('agenda')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Agenda</button>
+    <button class="nb" id="nb-exercices" onclick="showPg('exercices')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Exercices</button>
+    <button class="nb" id="nb-messages" onclick="showPg('messages')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages</button>
+    <button class="nb" id="nb-notes" onclick="showPg('notes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>Notes</button>
+  </nav>
+</div>
+
+<!-- ═══════════ ESPACE COMPTA ═══════════ -->
+<div class="sp" id="sp-compta">
+  <div class="tb c"><div class="logo">Kiné<span class="cg">Compta</span></div><div class="tbd" id="tDateC"></div></div>
+
+  <!-- Dashboard compta -->
+  <div class="pg on" id="pg-cdash">
+    <div class="h1 ck">Tableau de bord</div><div class="sub" id="cMth"></div>
+    <div class="sr">
+      <div class="sc d"><div class="sn" id="cCA">0€</div><div class="sl">CA mois</div></div>
+      <div class="sc e"><div class="sn" id="cNb">0</div><div class="sl">Séances</div></div>
+      <div class="sc f"><div class="sn" id="cIm">0€</div><div class="sl">Impayés</div></div>
+    </div>
+    <div class="card"><div style="font-weight:700;font-size:.86rem;margin-bottom:11px">📊 CA — 6 derniers mois</div><div id="caChart"></div></div>
+    <div class="card">
+      <div class="fb" style="margin-bottom:9px"><div style="font-weight:700;font-size:.86rem;color:var(--red)">⚠️ Impayés</div><span class="tag tr" id="imCt">0</span></div>
+      <div id="imList"></div>
+    </div>
+    <div class="card">
+      <div class="fb" style="margin-bottom:9px"><div style="font-weight:700;font-size:.86rem">Charges du mois</div><span class="tag ta" id="chBg">0€</span></div>
+      <div id="chMini"></div>
+    </div>
+  </div>
+
+  <!-- Factures -->
+  <div class="pg" id="pg-cfact">
+    <div class="h1 ck">Facturation</div><div class="sub">Séances et paiements</div>
+    <div class="sw2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input class="si" id="fSch" placeholder="Rechercher un patient…" oninput="renderFacts()"></div>
+    <div style="display:flex;gap:6px;margin-bottom:13px;overflow-x:auto">
+      <button class="tag tg" style="cursor:pointer;padding:5px 11px" onclick="setFF('tous',this)">Tous</button>
+      <button class="tag" style="cursor:pointer;padding:5px 11px;background:var(--warm);color:var(--muted)" onclick="setFF('impaye',this)">Impayés</button>
+      <button class="tag" style="cursor:pointer;padding:5px 11px;background:var(--warm);color:var(--muted)" onclick="setFF('paye',this)">Payés</button>
+    </div>
+    <div id="factL"></div>
+  </div>
+
+  <!-- Charges -->
+  <div class="pg" id="pg-ccharges">
+    <div class="h1 ck">Charges</div><div class="sub">Loyer, matériel, assurances…</div>
+    <div class="card dk" style="margin-bottom:13px">
+      <div style="font-size:.76rem;opacity:.7;margin-bottom:3px">Total charges mensuelles</div>
+      <div class="ba" id="chTot">0€</div>
+    </div>
+    <div class="card"><div id="chList"></div></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="pg" id="pg-cstats">
+    <div class="h1 ck">Statistiques</div><div class="sub">Analyse de votre activité</div>
+    <div id="statsC"></div>
+  </div>
+
+  <nav class="bn dk" id="bnC">
+    <button class="nb on" id="nb-cdash" onclick="showCP('cdash')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Dashboard</button>
+    <button class="nb" id="nb-cfact" onclick="showCP('cfact')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Factures</button>
+    <button class="nb" id="nb-ccharges" onclick="showCP('ccharges')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Charges</button>
+    <button class="nb" id="nb-cstats" onclick="showCP('cstats')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Stats</button>
+  </nav>
+</div>
+
+<button class="fab" id="fab" onclick="fabAct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<!-- ═══ MODALS ═══ -->
+<div class="mo" id="mPat"><div class="md">
+  <div class="mh"></div><div class="mt2">Nouveau patient</div>
+  <div class="fr"><div class="fg"><label class="fl">Prénom</label><input class="fi" id="npPr" placeholder="Sophie"></div><div class="fg"><label class="fl">Nom</label><input class="fi" id="npNm" placeholder="Martin"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Naissance</label><input type="date" class="fi" id="npDb"></div><div class="fg"><label class="fl">Sexe</label><select class="fs" id="npSx"><option>Homme</option><option>Femme</option><option>Autre</option></select></div></div>
+  <div class="fg"><label class="fl">Téléphone (WhatsApp)</label><input class="fi" id="npTl" placeholder="+212 6 …" type="tel"></div>
+  <div class="fg"><label class="fl">Motif de consultation</label><input class="fi" id="npMt" placeholder="Lombalgie, entorse, épaule…"></div>
+  <div class="fg"><label class="fl">Antécédents</label><textarea class="fta" id="npAt" placeholder="Opérations, pathologies chroniques…" style="min-height:55px"></textarea></div>
+  <div class="fg"><label class="fl">Type de suivi</label><select class="fs" id="npTp"><option>Kinésithérapie</option><option>Ostéopathie</option><option>Sport & Performance</option><option>Rééducation</option></select></div>
+  <div class="fx" style="margin-top:6px"><button class="btn bg bfw" onclick="closeM('mPat')">Annuler</button><button class="btn bp bfw" onclick="savePat()">Créer le dossier</button></div>
+</div></div>
+
+<div class="mo" id="mRdv"><div class="md">
+  <div class="mh"></div><div class="mt2">Nouveau rendez-vous</div>
+  <div class="fg"><label class="fl">Patient</label><select class="fs" id="rPt"></select></div>
+  <div class="fr"><div class="fg"><label class="fl">Date</label><input type="date" class="fi" id="rDt"></div><div class="fg"><label class="fl">Heure</label><input type="time" class="fi" id="rHr"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Type</label><select class="fs" id="rTp"><option>Kinésithérapie</option><option>Ostéopathie</option><option>Sport & Performance</option><option>Domicile</option><option>Bilan</option></select></div><div class="fg"><label class="fl">Durée</label><select class="fs" id="rDr"><option>30 min</option><option>45 min</option><option selected>60 min</option><option>90 min</option></select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Tarif (€)</label><input type="number" class="fi" id="rTf" placeholder="60"></div><div class="fg"><label class="fl">Notes</label><input class="fi" id="rNt" placeholder="Ordonnance…"></div></div>
+  <div class="fx" style="margin-top:6px"><button class="btn bg bfw" onclick="closeM('mRdv')">Annuler</button><button class="btn bp bfw" onclick="saveRdv()">Ajouter</button></div>
+</div></div>
+
+<div class="mo" id="mExo"><div class="md">
+  <div class="mh"></div><div class="mt2">Ajouter un exercice</div>
+  <div class="fg"><label class="fl">Nom de l'exercice</label><input class="fi" id="eNm" placeholder="Gainage latéral…"></div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Région</label><select class="fs" id="eRg"><option>Rachis / Dos</option><option>Lombaires</option><option>Cervicales</option><option>Genou</option><option>Ligaments croisés</option><option>Épaule</option><option>Coiffe des rotateurs</option><option>Cheville / Pied</option><option>Hanche / Bassin</option><option>Sport & Performance</option><option>Global / Core</option></select></div>
+    <div class="fg"><label class="fl">Niveau</label><select class="fs" id="eNv"><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option></select></div>
+  </div>
+  <div class="fr"><div class="fg"><label class="fl">Muscles ciblés</label><input class="fi" id="eMu" placeholder="Quadriceps, fessiers…"></div><div class="fg"><label class="fl">Répétitions</label><input class="fi" id="eRp" placeholder="3×12"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Matériel</label><input class="fi" id="eMt" placeholder="Élastique, tapis…"></div><div class="fg" style="align-self:end"><label class="fl">Emoji</label><input class="fi" id="eEm" placeholder="🏋️" maxlength="2"></div></div>
+  <div class="fg"><label class="fl">Description / Consignes</label><textarea class="fta" id="eDsc" placeholder="Comment réaliser l'exercice correctement…"></textarea></div>
+  <div class="fg">
+    <label class="fl">Vidéo depuis votre galerie</label>
+    <div class="fx"><button class="btn bg bsm" onclick="document.getElementById('eVid').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Choisir</button><span id="eVidNm" style="font-size:.76rem;color:var(--muted)">Aucune vidéo sélectionnée</span></div>
+    <input type="file" id="eVid" accept="video/*" style="display:none" onchange="handleVid(event)">
+  </div>
+  <div class="fx" style="margin-top:6px"><button class="btn bg bfw" onclick="closeM('mExo')">Annuler</button><button class="btn bp bfw" onclick="saveExo()">Enregistrer</button></div>
+</div></div>
+
+<div class="mo" id="mFact"><div class="md dk">
+  <div class="mh"></div><div class="mt2">Enregistrer une séance</div>
+  <div class="fg"><label class="fl">Patient</label><select class="fs" id="fPt"></select></div>
+  <div class="fr"><div class="fg"><label class="fl">Date</label><input type="date" class="fi" id="fDt"></div><div class="fg"><label class="fl">Montant (€)</label><input type="number" class="fi" id="fMt" placeholder="60"></div></div>
+  <div class="fg"><label class="fl">Type de séance</label><select class="fs" id="fTp"><option>Kinésithérapie</option><option>Ostéopathie</option><option>Sport & Performance</option><option>Domicile (+majoration)</option><option>Bilan initial</option></select></div>
+  <div class="fr"><div class="fg"><label class="fl">Mode de paiement</label><select class="fs" id="fMd"><option>Espèces</option><option>Virement</option><option>En attente</option></select></div><div class="fg"><label class="fl">Statut</label><select class="fs" id="fSt"><option value="paye">Payé ✅</option><option value="impaye">Impayé ⚠️</option></select></div></div>
+  <div class="fx" style="margin-top:13px"><button class="btn bfw" style="background:rgba(255,255,255,.1);color:#fff" onclick="closeM('mFact')">Annuler</button><button class="btn bgo bfw" onclick="saveFact()">Enregistrer</button></div>
+</div></div>
+
+<div class="mo" id="mCh"><div class="md dk">
+  <div class="mh"></div><div class="mt2">Ajouter une charge</div>
+  <div class="fg"><label class="fl">Libellé</label><input class="fi" id="chLb" placeholder="Loyer cabinet, Assurance RC Pro…"></div>
+  <div class="fr"><div class="fg"><label class="fl">Montant (€/mois)</label><input type="number" class="fi" id="chMt" placeholder="800"></div><div class="fg"><label class="fl">Catégorie</label><select class="fs" id="chCt"><option>Loyer</option><option>Matériel</option><option>Assurance</option><option>Formation</option><option>Transport</option><option>Logiciels</option><option>Autre</option></select></div></div>
+  <div class="fg"><label class="fl">Fréquence</label><select class="fs" id="chFq"><option>Mensuelle</option><option>Annuelle</option><option>Ponctuelle</option></select></div>
+  <div class="fx" style="margin-top:13px"><button class="btn bfw" style="background:rgba(255,255,255,.1);color:#fff" onclick="closeM('mCh')">Annuler</button><button class="btn bgo bfw" onclick="saveCharge()">Ajouter</button></div>
+</div></div>
+
+<div class="mo" id="mPrescr"><div class="md">
+  <div class="mh"></div><div class="mt2" id="mPrT">Prescrire des exercices</div>
+  <div id="aiSug"></div>
+  <div style="font-weight:700;font-size:.79rem;color:var(--muted);margin:11px 0 7px;text-transform:uppercase;letter-spacing:.5px">Bibliothèque complète</div>
+  <div id="prExoL" style="max-height:260px;overflow-y:auto"></div>
+  <button class="btn bp bfw" style="margin-top:13px" onclick="confirmPrescr()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="14"><polyline points="20 6 9 17 4 12"/></svg>Confirmer la prescription</button>
+</div></div>
+
+<script>
+// ════ STATE ════
+const SK='kinesuivi_v3';
+let S={patients:[],rdvs:[],notes:[],exercices:[],prescriptions:[],factures:[],charges:[]};
+let curSp='soins',curPg='home',curCPg='cdash';
+let curReg='Tous',ff='tous',prescrPid=null,selExos=new Set(),vidData=null,pendImp=null;
+
+function loadS(){
+  try{const d=localStorage.getItem(SK);if(d)S=JSON.parse(d);}catch(e){}
+  ['patients','rdvs','notes','exercices','prescriptions','factures','charges'].forEach(k=>{if(!S[k])S[k]=[];});
+  if(!S.patients.length)seedDemo();
+}
+function saveS(){localStorage.setItem(SK,JSON.stringify(S));}
+
+function seedDemo(){
+  const td=new Date(),fmt=d=>d.toISOString().split('T')[0];
+  const add=n=>{const d=new Date(td);d.setDate(d.getDate()+n);return d;};
+  const sub=n=>{const d=new Date(td);d.setDate(d.getDate()-n);return d;};
+  S.patients=[
+    {id:'p1',pre:'Sophie',nom:'Martin',dob:'1985-03-12',sx:'Femme',tel:'+33612345678',motif:'Lombalgie chronique',ant:'Hernies L4-L5',type:'Kinésithérapie',dn:'K-001'},
+    {id:'p2',pre:'Thomas',nom:'Dupont',dob:'1992-07-22',sx:'Homme',tel:'+33698765432',motif:'Entorse cheville',ant:'Aucun',type:'Kinésithérapie',dn:'K-002'},
+    {id:'p3',pre:'Marie',nom:'Leblanc',dob:'1978-11-05',sx:'Femme',tel:'+33611223344',motif:'Préparation marathon',ant:'Fracture tibia 2015',type:'Sport & Performance',dn:'S-001'},
+    {id:'p4',pre:'Karim',nom:'Bensaid',dob:'1989-04-18',sx:'Homme',tel:'+33655443322',motif:'Cervicalgies',ant:'Whiplash 2022',type:'Ostéopathie',dn:'O-001'},
+  ];
+  S.rdvs=[
+    {id:'r1',pid:'p1',date:fmt(td),h:'09:00',type:'Kinésithérapie',dur:'60 min',tarif:60,notes:'',stat:'confirmé'},
+    {id:'r2',pid:'p2',date:fmt(td),h:'10:30',type:'Kinésithérapie',dur:'45 min',tarif:55,notes:'',stat:'confirmé'},
+    {id:'r3',pid:'p3',date:fmt(add(1)),h:'14:00',type:'Sport & Performance',dur:'90 min',tarif:90,notes:'Test VO2max',stat:'confirmé'},
+    {id:'r4',pid:'p4',date:fmt(add(2)),h:'16:00',type:'Ostéopathie',dur:'60 min',tarif:70,notes:'',stat:'confirmé'},
+    {id:'r5',pid:'p1',date:fmt(add(4)),h:'09:00',type:'Kinésithérapie',dur:'60 min',tarif:60,notes:'',stat:'confirmé'},
+  ];
+  S.notes=[
+    {id:'n1',pid:'p1',date:fmt(sub(3)),type:'Kinésithérapie',txt:'Amélioration mobilité en flexion. Douleur EVA 4→2/10. Contractures lombaires en nette régression.'},
+    {id:'n2',pid:'p2',date:fmt(sub(2)),type:'Kinésithérapie',txt:'Excellent progrès proprioceptif cheville. Reprise jogging légère autorisée. Continuer gainage.'},
+    {id:'n3',pid:'p3',date:fmt(sub(5)),type:'Sport & Performance',txt:'Bilan biomécanique : légère pronation droite. VO2max estimée 52 ml/kg/min. Objectif marathon 4h.'},
+  ];
+  S.exercices=[
+    {id:'e1',nom:'Gainage ventral',reg:'Global / Core',niv:'Débutant',mus:'Abdominaux, lombaires',reps:'3×30s',mat:'Aucun',desc:'Position planche, dos droit, maintenir 30s.',vid:null,em:'🧘'},
+    {id:'e2',nom:'Squat Bulgarian',reg:'Genou',niv:'Intermédiaire',mus:'Quadriceps, fessiers',reps:'3×12',mat:'Chaise',desc:'Pied arrière sur chaise, descendre genou avant vers sol.',vid:null,em:'🦵'},
+    {id:'e3',nom:'Équilibre unipodal',reg:'Cheville / Pied',niv:'Débutant',mus:'Cheville, mollets, péroniers',reps:'3×30s',mat:'Aucun',desc:'Tenir sur un pied, regard fixe devant.',vid:null,em:'⚖️'},
+    {id:'e4',nom:'Rotation externe épaule',reg:'Épaule',niv:'Intermédiaire',mus:'Coiffe des rotateurs',reps:'3×15',mat:'Élastique',desc:'Coude au corps, rotation externe résistée.',vid:null,em:'💪'},
+    {id:'e5',nom:'Étirement ilio-psoas',reg:'Hanche / Bassin',niv:'Débutant',mus:'Ilio-psoas, droit antérieur',reps:'2×45s',mat:'Aucun',desc:'Fente avant basse, bassin vers le sol.',vid:null,em:'🧗'},
+    {id:'e6',nom:'McKenzie extension',reg:'Lombaires',niv:'Débutant',mus:'Lombaires, érecteurs du rachis',reps:'10×5s',mat:'Tapis',desc:'Allongé ventre, pousser sur les bras en extension.',vid:null,em:'🔙'},
+    {id:'e7',nom:'Rétraction cervicale',reg:'Cervicales',niv:'Débutant',mus:'Muscles profonds du cou',reps:'3×10',mat:'Aucun',desc:'Rentrer le menton en arrière, tenir 5s.',vid:null,em:'🧠'},
+    {id:'e8',nom:'Step-up latéral',reg:'Genou',niv:'Avancé',mus:'Vaste médial, fessiers',reps:'3×15',mat:'Step',desc:'Monter latéralement sur step, contrôler la descente.',vid:null,em:'🪜'},
+    {id:'e9',nom:'Soulevé de bassin',reg:'Hanche / Bassin',niv:'Débutant',mus:'Fessiers, ischio-jambiers',reps:'3×15',mat:'Tapis',desc:'Allongé dos, monter le bassin, tenir 2s.',vid:null,em:'🏋️'},
+    {id:'e10',nom:'Gainage latéral',reg:'Global / Core',niv:'Intermédiaire',mus:'Obliques, carré des lombes',reps:'3×20s',mat:'Tapis',desc:'Appui sur avant-bras et pied, corps aligné.',vid:null,em:'↕️'},
+  ];
+  S.factures=[
+    {id:'f1',pid:'p1',date:fmt(sub(5)),type:'Kinésithérapie',mnt:60,mode:'Espèces',stat:'paye'},
+    {id:'f2',pid:'p2',date:fmt(sub(8)),type:'Kinésithérapie',mnt:55,mode:'Virement',stat:'paye'},
+    {id:'f3',pid:'p3',date:fmt(sub(10)),type:'Sport & Performance',mnt:90,mode:'En attente',stat:'impaye'},
+    {id:'f4',pid:'p4',date:fmt(sub(3)),type:'Ostéopathie',mnt:70,mode:'Espèces',stat:'paye'},
+    {id:'f5',pid:'p2',date:fmt(sub(20)),type:'Kinésithérapie',mnt:55,mode:'En attente',stat:'impaye'},
+    {id:'f6',pid:'p1',date:fmt(sub(15)),type:'Kinésithérapie',mnt:60,mode:'Virement',stat:'paye'},
+  ];
+  S.charges=[
+    {id:'c1',lbl:'Loyer cabinet',mnt:800,cat:'Loyer',frq:'Mensuelle'},
+    {id:'c2',lbl:'Assurance RC Pro',mnt:80,cat:'Assurance',frq:'Mensuelle'},
+    {id:'c3',lbl:'Matériel kiné',mnt:150,cat:'Matériel',frq:'Mensuelle'},
+  ];
+  saveS();
+}
+
+// ════ HELPERS ════
+const gP=id=>S.patients.find(p=>p.id===id);
+const ini=p=>((p.pre||'')[0]||'')+((p.nom||'')[0]||'');
+const tod=()=>new Date().toISOString().split('T')[0];
+const fD=d=>{if(!d)return'';const[y,m,dy]=d.split('-');return`${dy}/${m}/${y}`;};
+const fM=v=>parseFloat(v||0).toFixed(0)+'€';
+const age=dob=>{if(!dob)return'—';return Math.floor((new Date()-new Date(dob))/31557600000)+' ans';};
+function setDef(id){const e=document.getElementById(id);if(e&&!e.value)e.value=tod();}
+function popSel(id,pid2){
+  const s=document.getElementById(id);if(!s)return;
+  s.innerHTML=S.patients.map(p=>`<option value="${p.id}">${p.pre} ${p.nom}</option>`).join('');
+  if(pid2)s.value=pid2;
+}
+function initDate(){
+  const n=new Date();
+  const dy=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+  const mo=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  const mof=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('tDate').textContent=`${dy[n.getDay()]} ${n.getDate()} ${mo[n.getMonth()]}`;
+  const cs=`${mof[n.getMonth()]} ${n.getFullYear()}`;
+  document.getElementById('tDateC').textContent=cs;
+  document.getElementById('cMth').textContent=cs;
+}
+
+// ════ NAVIGATION ════
+function switchSp(sp){
+  curSp=sp;
+  ['soins','compta'].forEach(s=>{
+    document.getElementById('sp-'+s).classList.toggle('on',s===sp);
+    document.getElementById(s==='soins'?'ts':'tc').classList.toggle('on',s===sp);
+  });
+  const fab=document.getElementById('fab');
+  fab.classList.toggle('ck',sp==='compta');
+  fab.style.display='flex';
+  if(sp==='compta'){renderCDash();renderFacts();renderCharges();renderStats();}
+  else renderHome();
+}
+
+function showPg(pg){
+  document.querySelectorAll('#sp-soins .pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('#bnS .nb').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('pg-'+pg);if(el)el.classList.add('on');
+  const nb=document.getElementById('nb-'+pg);if(nb)nb.classList.add('on');
+  curPg=pg;
+  const fab=document.getElementById('fab');
+  fab.style.display=['home','patients','agenda','exercices'].includes(pg)?'flex':'none';
+  if(pg==='notes')renderVoice();
+  else if(pg==='agenda')renderAgenda();
+  else if(pg==='patients')renderPts();
+  else if(pg==='exercices')renderExos();
+  else if(pg==='home')renderHome();
+}
+
+function showCP(pg){
+  document.querySelectorAll('#sp-compta .pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('#bnC .nb').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('pg-'+pg);if(el)el.classList.add('on');
+  const nb=document.getElementById('nb-'+pg);if(nb)nb.classList.add('on');
+  curCPg=pg;
+  document.getElementById('fab').style.display=['cfact','ccharges'].includes(pg)?'flex':'none';
+  if(pg==='cdash')renderCDash();
+  else if(pg==='cfact')renderFacts();
+  else if(pg==='ccharges')renderCharges();
+  else if(pg==='cstats')renderStats();
+}
+
+function fabAct(){
+  if(curSp==='soins'){
+    if(['home','patients'].includes(curPg))openM('mPat');
+    else if(curPg==='agenda'){popSel('rPt');setDef('rDt');openM('mRdv');}
+    else if(curPg==='exercices')openM('mExo');
+  } else {
+    if(['cdash','cfact'].includes(curCPg)){popSel('fPt');setDef('fDt');openM('mFact');}
+    else if(curCPg==='ccharges')openM('mCh');
+  }
+}
+
+// ════ SOINS RENDERS ════
+function renderHome(){
+  document.getElementById('sNbP').textContent=S.patients.length;
+  const td=tod();
+  document.getElementById('sNbT').textContent=S.rdvs.filter(r=>r.date===td).length;
+  document.getElementById('sNbW').textContent=S.rdvs.filter(r=>r.date>=td).length;
+  const up=S.rdvs.filter(r=>r.date>=td).sort((a,b)=>(a.date+a.h).localeCompare(b.date+b.h)).slice(0,4);
+  document.getElementById('hRdv').innerHTML=up.length?up.map(r=>{
+    const p=gP(r.pid);if(!p)return'';
+    const dc=r.type==='Ostéopathie'?'os':r.type.includes('Sport')?'sp2':r.type==='Domicile'?'dm':'kn';
+    return`<div class="ri" onclick="openDet('${p.id}')"><div class="rd ${dc}"></div><div class="rt">${r.h}</div><div style="flex:1"><div class="rn">${p.pre} ${p.nom}</div><div class="rm">${r.type} · ${r.date===td?"Aujourd'hui":fD(r.date)}</div></div></div>`;
+  }).join(''):`<div style="text-align:center;color:var(--muted);font-size:.8rem;padding:7px 0">Aucun RDV à venir</div>`;
+  const tom=new Date();tom.setDate(tom.getDate()+1);const ts=tom.toISOString().split('T')[0];
+  const wa=[...S.rdvs.filter(r=>r.date===td).map(r=>({...r,lb:'2h avant'})),...S.rdvs.filter(r=>r.date===ts).map(r=>({...r,lb:'Veille RDV'}))].slice(0,3);
+  document.getElementById('hWa').innerHTML=wa.length?wa.map(r=>{
+    const p=gP(r.pid);if(!p)return'';
+    return`<div class="fb" style="padding:7px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-weight:600;font-size:.85rem">${p.pre} ${p.nom}</div><div style="font-size:.71rem;color:var(--muted)">${r.lb} · ${r.h}</div></div>
+      <a href="https://wa.me/${(p.tel||'').replace(/\s+/g,'')}" target="_blank" style="text-decoration:none"><button class="btn bsm" style="background:#25D366;color:#fff;border:none">💬 WA</button></a>
+    </div>`;
+  }).join(''):`<div style="text-align:center;color:var(--muted);font-size:.8rem;padding:7px 0">Aucun rappel aujourd'hui</div>`;
+}
+
+function renderPts(f=''){
+  const list=document.getElementById('ptList');
+  let pts=S.patients;
+  if(f){const q=f.toLowerCase();pts=pts.filter(p=>(p.pre+' '+p.nom).toLowerCase().includes(q)||(p.motif||'').toLowerCase().includes(q));}
+  if(!pts.length){list.innerHTML=`<div class="es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>Aucun patient.<br>Appuyez sur + pour ajouter.</p></div>`;return;}
+  list.innerHTML=`<div class="card" style="padding:7px 13px">`+pts.map(p=>{
+    const tc=p.type==='Ostéopathie'?'ta':p.type.includes('Sport')?'tb2':'tg';
+    return`<div class="pi" onclick="openDet('${p.id}')">
+      <div class="av ${p.sx==='Femme'?'f':''}">${ini(p)}</div>
+      <div style="flex:1"><div class="pn">${p.pre} ${p.nom}</div><div class="pm"><span class="tag ${tc}">${p.type}</span> · ${age(p.dob)}</div></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" style="color:var(--border)"><path d="m9 18 6-6-6-6"/></svg>
+    </div>`;
+  }).join('')+`</div>`;
+}
+function filterPts(){renderPts(document.getElementById('pSch').value);}
+
+function openDet(id){
+  const p=gP(id);if(!p)return;
+  const pN=S.notes.filter(n=>n.pid===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const pR=S.rdvs.filter(r=>r.pid===id).sort((a,b)=>b.date.localeCompare(a.date));
+  const pP=S.prescriptions.filter(pr=>pr.pid===id).sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('detC').innerHTML=`
+    <div class="dh">
+      <div class="da">${ini(p)}</div>
+      <div><div style="font-family:'DM Serif Display',serif;font-size:1.15rem">${p.pre} ${p.nom}</div>
+      <div style="font-size:.77rem;opacity:.75">${age(p.dob)} · ${p.type}</div>
+      <span class="tag tv" style="font-size:.66rem;margin-top:4px;display:inline-block">${p.dn}</span></div>
+    </div>
+    <div class="tabs">
+      <button class="tbb on" onclick="swT('inf',this)">Infos</button>
+      <button class="tbb" onclick="swT('nt',this)">Notes (${pN.length})</button>
+      <button class="tbb" onclick="swT('ex',this)">Exercices (${pP.length})</button>
+      <button class="tbb" onclick="swT('rv',this)">RDV (${pR.length})</button>
+      <button class="tbb" onclick="swT('ct',this)">Contact</button>
+    </div>
+    <div class="tc on" id="ti-inf">
+      <div class="card">
+        <div class="fr" style="margin-bottom:9px">
+          <div><div style="font-size:.68rem;color:var(--muted)">Naissance</div><div style="font-weight:600;font-size:.85rem">${fD(p.dob)}</div></div>
+          <div><div style="font-size:.68rem;color:var(--muted)">Âge</div><div style="font-weight:600;font-size:.85rem">${age(p.dob)}</div></div>
+        </div>
+        <div class="dv"></div>
+        <div style="font-size:.68rem;color:var(--muted)">Motif</div><div style="font-size:.85rem;font-weight:500;margin:2px 0 9px">${p.motif||'—'}</div>
+        <div style="font-size:.68rem;color:var(--muted)">Antécédents</div><div style="font-size:.85rem;margin-top:2px">${p.ant||'Aucun'}</div>
+      </div>
+      <div class="card">
+        <div style="font-size:.78rem;font-weight:700;margin-bottom:9px;color:var(--muted);text-transform:uppercase">Progression</div>
+        <div class="fb" style="font-size:.78rem;margin-bottom:2px"><span>Séances</span><span style="font-weight:700">${pR.length}</span></div>
+        <div class="pb"><div class="pf" style="width:${Math.min(pR.length*10,100)}%"></div></div>
+        <div class="fb" style="font-size:.78rem;margin:8px 0 2px"><span>Notes</span><span style="font-weight:700">${pN.length}</span></div>
+        <div class="pb"><div class="pf" style="width:${Math.min(pN.length*20,100)}%"></div></div>
+      </div>
+    </div>
+    <div class="tc" id="ti-nt">
+      <button class="btn bp bfw" style="margin-bottom:11px" onclick="showVoiceFor('${id}')">🎙️ Ajouter une note vocale</button>
+      ${pN.length?pN.map(n=>`<div class="nc"><div class="nd">${fD(n.date)} · <span class="tag tg" style="font-size:.65rem">${n.type}</span></div><div class="nt">${n.txt}</div></div>`).join(''):'<div class="es"><p>Aucune note pour ce patient</p></div>'}
+    </div>
+    <div class="tc" id="ti-ex">
+      <button class="btn bp bfw" style="margin-bottom:11px" onclick="openPrescr('${id}')">💊 Prescrire des exercices</button>
+      ${pP.length?pP.map(pr=>{
+        const exos=pr.eids.map(eid=>S.exercices.find(e=>e.id===eid)).filter(Boolean);
+        return`<div class="card" style="padding:11px;margin-bottom:7px">
+          <div class="fb" style="margin-bottom:7px"><div style="font-weight:700;font-size:.83rem">${fD(pr.date)}</div><span class="tag tg">${exos.length} exercice${exos.length>1?'s':''}</span></div>
+          ${exos.map(e=>`<div style="display:flex;gap:7px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--border);font-size:.81rem">
+            <span>${e.em||'🏋️'}</span>
+            <div><div style="font-weight:600">${e.nom}</div><div style="font-size:.7rem;color:var(--muted)">${e.reg} · ${e.niv} · ${e.reps}</div></div>
+          </div>`).join('')}
+        </div>`;
+      }).join(''):'<div class="es"><p>Aucune prescription</p></div>'}
+    </div>
+    <div class="tc" id="ti-rv">
+      <button class="btn bp bfw" style="margin-bottom:11px" onclick="openRdvFor('${id}')">📅 Ajouter un RDV</button>
+      ${pR.length?pR.map(r=>`<div class="card" style="padding:10px;margin-bottom:6px">
+        <div class="fb"><div><div style="font-weight:700;font-size:.86rem">${fD(r.date)} à ${r.h}</div><div style="font-size:.72rem;color:var(--muted)">${r.type} · ${r.dur}${r.tarif?' · '+r.tarif+'€':''}</div></div>
+        <span class="tag tv">${r.stat}</span></div>
+      </div>`).join(''):'<div class="es"><p>Aucun RDV</p></div>'}
+    </div>
+    <div class="tc" id="ti-ct">
+      <div class="card">
+        ${p.tel?`
+        <a href="tel:${p.tel}" style="text-decoration:none"><div class="fx" style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="width:32px;height:32px;background:var(--sage);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.11h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.96a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div><div style="font-weight:600;font-size:.86rem">Appeler</div><div style="font-size:.73rem;color:var(--muted)">${p.tel}</div></div>
+        </div></a>
+        <a href="https://wa.me/${(p.tel||'').replace(/\s+/g,'')}" target="_blank" style="text-decoration:none"><div class="fx" style="padding:8px 0">
+          <div style="width:32px;height:32px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem;flex-shrink:0">💬</div>
+          <div style="font-weight:600;font-size:.86rem">WhatsApp</div>
+        </div></a>`:'<div style="color:var(--muted);font-size:.83rem">Aucun numéro enregistré.</div>'}
+      </div>
+      <button class="btn bd2 bfw" style="margin-top:7px" onclick="delPat('${id}')">Supprimer ce dossier</button>
+    </div>`;
+  showPg('detail');
+}
+
+function swT(nm,btn){
+  document.querySelectorAll('#detC .tc').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('#detC .tbb').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('ti-'+nm);if(el)el.classList.add('on');
+  if(btn)btn.classList.add('on');
+}
+
+function renderAgenda(){
+  const td=tod();
+  const sorted=S.rdvs.filter(r=>r.date>=td).sort((a,b)=>(a.date+a.h).localeCompare(b.date+b.h));
+  const byDay={};sorted.forEach(r=>{if(!byDay[r.date])byDay[r.date]=[];byDay[r.date].push(r);});
+  const c=document.getElementById('agC');
+  if(!Object.keys(byDay).length){c.innerHTML=`<div class="es"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><p>Aucun RDV à venir.<br>Appuyez sur + pour ajouter.</p></div>`;return;}
+  const dn=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'],mn=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  c.innerHTML=Object.entries(byDay).map(([date,rdvs])=>{
+    const d=new Date(date+'T12:00:00');
+    const lbl=date===td?"Aujourd'hui":`${dn[d.getDay()]} ${d.getDate()} ${mn[d.getMonth()]}`;
+    return`<div style="margin-bottom:16px">
+      <div style="font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid var(--border)">${lbl}</div>
+      <div class="card" style="padding:7px 13px">${rdvs.map(r=>{
+        const p=gP(r.pid);if(!p)return'';
+        const dc=r.type==='Ostéopathie'?'os':r.type.includes('Sport')?'sp2':r.type==='Domicile'?'dm':'kn';
+        return`<div class="ri" onclick="openDet('${p.id}')"><div class="rd ${dc}"></div><div class="rt">${r.h}</div><div style="flex:1"><div class="rn">${p.pre} ${p.nom}</div><div class="rm">${r.type} · ${r.dur}${r.tarif?' · '+r.tarif+'€':''}</div></div></div>`;
+      }).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+// ════ EXERCICES ════
+const REGS=['Tous','Rachis / Dos','Lombaires','Cervicales','Genou','Ligaments croisés','Épaule','Coiffe des rotateurs','Cheville / Pied','Hanche / Bassin','Sport & Performance','Global / Core'];
+
+function renderExos(){
+  document.getElementById('rsc').innerHTML=REGS.map(r=>`<div class="rc ${r===curReg?'on':''}" onclick="setReg('${r}')">${r}</div>`).join('');
+  const q=(document.getElementById('eSch').value||'').toLowerCase();
+  let exos=S.exercices;
+  if(curReg!=='Tous')exos=exos.filter(e=>e.reg===curReg);
+  if(q)exos=exos.filter(e=>e.nom.toLowerCase().includes(q)||(e.mus||'').toLowerCase().includes(q));
+  const list=document.getElementById('exoL');
+  if(!exos.length){list.innerHTML=`<div class="es"><p>Aucun exercice.<br>Appuyez sur + pour ajouter.</p></div>`;return;}
+  list.innerHTML=exos.map(e=>{
+    const lc=e.niv==='Débutant'?'d':e.niv==='Intermédiaire'?'i':'a';
+    return`<div class="ec" onclick="showExoDet('${e.id}')">
+      <div class="et">${e.vid?`<video src="${e.vid}" muted playsinline></video>`:e.em||'🏋️'}</div>
+      <div style="flex:1"><div class="en">${e.nom}</div>
+      <div class="em"><span class="lv ${lc}"></span>${e.niv} · ${e.reg}</div>
+      <div class="em" style="margin-top:1px">${e.mus||''} · ${e.reps||''}</div></div>
+    </div>`;
+  }).join('');
+}
+function setReg(r){curReg=r;renderExos();}
+function showExoDet(id){
+  const e=S.exercices.find(x=>x.id===id);if(!e)return;
+  alert(`${e.em||'🏋️'} ${e.nom}\n\nRégion : ${e.reg}\nNiveau : ${e.niv}\nMuscles : ${e.mus||'—'}\nRépétitions : ${e.reps||'—'}\nMatériel : ${e.mat||'Aucun'}\n\n${e.desc||''}`);
+}
+
+// ════ PRESCRIPTION ════
+async function openPrescr(pid){
+  prescrPid=pid;selExos=new Set();
+  const p=gP(pid);
+  document.getElementById('mPrT').textContent=`Prescrire à ${p.pre}`;
+  const sw=document.getElementById('aiSug');
+  sw.innerHTML=`<div class="aib"><div class="ait">🤖 Suggestions IA<div class="ad" style="margin-left:8px"><span></span><span></span><span></span></div></div></div>`;
+  openM('mPrescr');
+  try{
+    const sugg=await getAISugg(p);
+    sw.innerHTML=`<div class="aib"><div class="ait">🤖 Suggestions pour : ${p.motif||'ce patient'}</div>${sugg.map(s=>`<div class="aii" onclick="addSugg('${s.nom.replace(/'/g,"\\'")}')"><span>${s.em||'💪'}</span><div><div style="font-weight:600">${s.nom}</div><div style="font-size:.73rem;opacity:.8">${s.r||''}</div></div></div>`).join('')}</div>`;
+  }catch(e){sw.innerHTML=`<div style="font-size:.78rem;color:var(--muted);margin-bottom:9px;padding:8px;background:#f5f5f5;border-radius:8px">IA non disponible. Sélectionnez manuellement ci-dessous.</div>`;}
+  document.getElementById('prExoL').innerHTML=S.exercices.map(e=>{
+    const lc=e.niv==='Débutant'?'d':e.niv==='Intermédiaire'?'i':'a';
+    return`<div class="ec" id="pe-${e.id}" onclick="togExo('${e.id}')">
+      <div class="et">${e.em||'🏋️'}</div>
+      <div style="flex:1"><div class="en">${e.nom}</div><div class="em"><span class="lv ${lc}"></span>${e.niv} · ${e.reg} · ${e.reps}</div></div>
+      <div class="eck" id="ck-${e.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" width="10"><polyline points="20 6 9 17 4 12"/></svg></div>
+    </div>`;
+  }).join('');
+}
+
+async function getAISugg(p){
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:500,
+      messages:[{role:"user",content:`Kinésithérapeute. 4 exercices adaptés pour:\nMotif: ${p.motif||'nc'}\nAntécédents: ${p.ant||'aucun'}\nType: ${p.type}\nRéponds UNIQUEMENT en JSON sans markdown:\n[{"nom":"...","r":"raison courte","em":"emoji"},...]`}]})
+  });
+  const d=await res.json();
+  const raw=d.content.map(i=>i.text||'').join('');
+  return JSON.parse(raw.replace(/```json|```/g,'').trim());
+}
+
+function togExo(id){
+  if(selExos.has(id))selExos.delete(id);else selExos.add(id);
+  const c=document.getElementById('pe-'+id);if(c)c.classList.toggle('sel',selExos.has(id));
+}
+function addSugg(nom){
+  const e=S.exercices.find(x=>x.nom.toLowerCase()===nom.toLowerCase())||S.exercices.find(x=>x.nom.toLowerCase().includes(nom.toLowerCase().split(' ')[0]));
+  if(e){selExos.add(e.id);const c=document.getElementById('pe-'+e.id);if(c)c.classList.add('sel');}
+}
+function confirmPrescr(){
+  if(!prescrPid||!selExos.size){alert('Sélectionnez au moins un exercice.');return;}
+  S.prescriptions.push({id:'pr'+Date.now(),pid:prescrPid,date:tod(),eids:[...selExos]});
+  saveS();closeM('mPrescr');openDet(prescrPid);
+}
+
+// ════ VOICE ════
+let recog=null,isRec=false;
+function renderVoice(){
+  const s=document.getElementById('vPat'),pv=s.value;
+  s.innerHTML='<option value="">— Choisir —</option>'+S.patients.map(p=>`<option value="${p.id}">${p.pre} ${p.nom}</option>`).join('');
+  if(pv)s.value=pv;
+  if(!document.getElementById('vDate').value)document.getElementById('vDate').value=tod();
+  const rec=S.notes.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+  document.getElementById('recentNotes').innerHTML=rec.length?
+    `<div style="font-weight:700;font-size:.86rem;margin:13px 0 8px">Notes récentes</div>`+rec.map(n=>{const p=gP(n.pid);return`<div class="nc"><div class="nd">${p?p.pre+' '+p.nom+' · ':''}${fD(n.date)} <span class="tag tg" style="font-size:.65rem">${n.type}</span></div><div class="nt">${n.txt}</div></div>`;}).join(''):'';
+}
+function toggleRec(){
+  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){alert('Utilisez Chrome sur Android pour la dictée vocale.');return;}
+  isRec?stopRec():startRec();
+}
+function startRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recog=new SR();recog.lang='fr-FR';recog.continuous=true;recog.interimResults=true;
+  const btn=document.getElementById('vBtn'),st=document.getElementById('vSt'),ta=document.getElementById('vTxt');
+  let ft=ta.value;
+  recog.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)ft+=e.results[i][0].transcript+' ';else it+=e.results[i][0].transcript;}ta.value=ft+it;};
+  recog.onerror=()=>stopRec();recog.onend=()=>{if(isRec)stopRec();};
+  recog.start();isRec=true;btn.classList.add('rec');st.textContent='🔴 Enregistrement… Parlez !';
+}
+function stopRec(){if(recog)recog.stop();isRec=false;document.getElementById('vBtn').classList.remove('rec');document.getElementById('vSt').textContent='✅ Terminé. Vérifiez et sauvegardez.';}
+function saveNote(){
+  const pid=document.getElementById('vPat').value,txt=document.getElementById('vTxt').value.trim();
+  if(!pid){alert('Sélectionnez un patient');return;}if(!txt){alert('Note vide');return;}
+  S.notes.push({id:'n'+Date.now(),pid,date:document.getElementById('vDate').value||tod(),type:document.getElementById('vType').value,txt});
+  saveS();document.getElementById('vTxt').value='';document.getElementById('vSt').textContent='✅ Note sauvegardée !';
+  renderVoice();setTimeout(()=>document.getElementById('vSt').textContent='Appuyez pour dicter',2500);
+}
+function showVoiceFor(id){showPg('notes');setTimeout(()=>document.getElementById('vPat').value=id,100);}
+
+// ════ IMPORT WHATSAPP ════
+async function importWA(event){
+  const file=event.target.files[0];if(!file)return;
+  const text=await file.text();event.target.value='';
+  document.getElementById('aiLoad').classList.add('on');
+  document.getElementById('impRes').innerHTML='';
+  try{
+    const r=await analyzeWA(text);
+    document.getElementById('aiLoad').classList.remove('on');
+    pendImp=r;renderImpRes(r);
+  }catch(e){
+    document.getElementById('aiLoad').classList.remove('on');
+    document.getElementById('impRes').innerHTML=`<div class="card" style="border-left:3px solid var(--red)"><div style="font-weight:700;color:var(--red)">❌ Erreur d'analyse</div><div style="font-size:.82rem;margin-top:5px">${e.message}</div></div>`;
+  }
+}
+async function analyzeWA(txt){
+  const ex=txt.slice(0,6000);
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,
+      messages:[{role:"user",content:`Analyse cette conversation WhatsApp d'un kiné. Extrais les infos utiles pour le dossier patient. Réponds UNIQUEMENT en JSON valide sans markdown:\n{"patientName":null,"phone":null,"motif":null,"sensations":[],"exercices":[],"rdvDates":[],"resultatsSoins":"","resumeGlobal":"","messagesTotaux":0}\n\nCONVERSATION:\n---\n${ex}\n---`}]})
+  });
+  if(!res.ok)throw new Error('Erreur API ('+res.status+')');
+  const d=await res.json();
+  const raw=d.content.map(i=>i.text||'').join('');
+  return JSON.parse(raw.replace(/```json|```/g,'').trim());
+}
+function renderImpRes(r){
+  const c=document.getElementById('impRes');
+  const m=S.patients.find(p=>r.patientName&&r.patientName.toLowerCase().split(' ').some(pt=>p.pre.toLowerCase().includes(pt)||p.nom.toLowerCase().includes(pt)));
+  c.innerHTML=`
+    <div style="font-weight:700;font-size:.92rem;margin-bottom:11px;color:var(--sage-d)">✅ ${r.messagesTotaux||'?'} messages analysés</div>
+    <div class="irc"><div class="irh"><span>👤 Patient</span>${m?'<span class="tag tv">Dossier trouvé</span>':'<span class="tag ta">Nouveau</span>'}</div>
+    <div class="irb"><div style="font-size:.85rem;font-weight:600">${r.patientName||'—'}</div>${r.phone?`<div style="font-size:.78rem;color:var(--muted)">${r.phone}</div>`:''}${r.motif?`<div style="margin-top:6px;font-size:.82rem"><b>Motif :</b> ${r.motif}</div>`:''}</div></div>
+    ${r.resumeGlobal?`<div class="irc"><div class="irh">📋 Résumé IA</div><div class="irb" style="font-size:.83rem;line-height:1.55;background:#fffbe6;padding:8px;border-radius:6px;border-left:3px solid var(--accent)">${r.resumeGlobal}</div></div>`:''}
+    ${r.sensations?.length?`<div class="irc"><div class="irh">🩺 Sensations rapportées</div><div class="irb">${r.sensations.map(s=>`<div style="font-size:.82rem;padding:2px 0">• ${s}</div>`).join('')}</div></div>`:''}
+    ${r.exercices?.length?`<div class="irc"><div class="irh">💪 Exercices mentionnés</div><div class="irb">${r.exercices.map(e=>`<div style="font-size:.82rem;padding:2px 0">✓ ${e}</div>`).join('')}</div></div>`:''}
+    <div style="display:flex;flex-direction:column;gap:9px;margin-top:13px">
+      ${m?`<button class="btn bp bfw" onclick="confirmImp('${m.id}')">Ajouter au dossier de ${m.pre}</button>`:`<button class="btn bp bfw" onclick="confirmImpNew()">Créer un nouveau dossier</button>`}
+      <button class="btn bg bfw" onclick="document.getElementById('impRes').innerHTML='';pendImp=null">Annuler</button>
+    </div>`;
+}
+function confirmImp(pid){
+  if(!pendImp)return;const r=pendImp;
+  const parts=[r.resumeGlobal?'📋 Import WhatsApp :\n'+r.resumeGlobal:'',r.sensations?.length?'\n\n🩺 Sensations :\n'+r.sensations.map(s=>'• '+s).join('\n'):'',r.exercices?.length?'\n\n💪 Exercices : '+r.exercices.join(', '):'',r.resultatsSoins?'\n\n📈 Évolution : '+r.resultatsSoins:''].filter(Boolean).join('');
+  if(parts)S.notes.push({id:'n'+Date.now(),pid,date:tod(),type:'Import WhatsApp',txt:parts.trim()});
+  saveS();pendImp=null;
+  document.getElementById('impRes').innerHTML=`<div class="card" style="border-left:3px solid var(--green);text-align:center;padding:18px"><div style="font-size:1.3rem">✅</div><div style="font-weight:700;color:var(--green);margin-top:6px">Importé avec succès !</div><button class="btn bp" style="margin-top:12px" onclick="openDet('${pid}')">Voir le dossier</button></div>`;
+}
+function confirmImpNew(){
+  if(!pendImp)return;const r=pendImp;
+  const parts=(r.patientName||'Inconnu Inconnu').split(' ');
+  const id='p'+Date.now();
+  S.patients.push({id,pre:parts[0]||'Inconnu',nom:parts.slice(1).join(' ')||'Inconnu',dob:'',sx:'Autre',tel:r.phone||'',motif:r.motif||'',ant:'',type:'Kinésithérapie',dn:'K-'+String(S.patients.length+1).padStart(3,'0')});
+  confirmImp(id);
+}
+
+// ════ COMPTA ════
+function getMonthKey(d){return d.slice(0,7);}
+function curMonth(){return tod().slice(0,7);}
+
+function renderCDash(){
+  const cm=curMonth();
+  const mF=S.factures.filter(f=>getMonthKey(f.date)===cm);
+  const ca=mF.filter(f=>f.stat==='paye').reduce((s,f)=>s+parseFloat(f.mnt||0),0);
+  const imp=S.factures.filter(f=>f.stat==='impaye').reduce((s,f)=>s+parseFloat(f.mnt||0),0);
+  document.getElementById('cCA').textContent=fM(ca);
+  document.getElementById('cNb').textContent=mF.length;
+  document.getElementById('cIm').textContent=fM(imp);
+  // Chart 6 mois
+  const now=new Date(),months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,l:['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'][d.getMonth()]});}
+  const caByM=months.map(m=>({...m,ca:S.factures.filter(f=>getMonthKey(f.date)===m.k&&f.stat==='paye').reduce((s,f)=>s+parseFloat(f.mnt||0),0)}));
+  const mx=Math.max(...caByM.map(m=>m.ca),1);
+  document.getElementById('caChart').innerHTML=caByM.map(m=>`<div class="mb"><div class="ml"><span style="font-weight:600">${m.l}</span><span style="font-weight:700;color:var(--gold)">${fM(m.ca)}</span></div><div class="mr"><div class="mf" style="width:${(m.ca/mx*100).toFixed(0)}%"></div></div></div>`).join('');
+  // Impayés
+  const imps=S.factures.filter(f=>f.stat==='impaye');
+  document.getElementById('imCt').textContent=imps.length;
+  document.getElementById('imList').innerHTML=imps.length?imps.slice(0,3).map(f=>{const p=gP(f.pid);return`<div class="ir"><div class="pb2 u">⚠</div><div style="flex:1"><div style="font-weight:600;font-size:.86rem">${p?p.pre+' '+p.nom:'—'}</div><div style="font-size:.72rem;color:var(--muted)">${f.type} · ${fD(f.date)}</div></div><div class="ia u">${fM(f.mnt)}</div></div>`;}).join(''):'<div style="text-align:center;font-size:.82rem;color:var(--muted);padding:8px 0">✅ Aucun impayé !</div>';
+  // Charges mini
+  const totCh=S.charges.reduce((s,c)=>s+parseFloat(c.mnt||0),0);
+  document.getElementById('chBg').textContent=fM(totCh);
+  document.getElementById('chMini').innerHTML=S.charges.slice(0,3).map(c=>`<div class="chr"><span style="font-size:.84rem">${c.lbl}</span><span style="font-weight:700;font-size:.85rem">${fM(c.mnt)}/mois</span></div>`).join('')+(S.charges.length>3?`<div style="text-align:center;font-size:.73rem;color:var(--muted);padding:5px 0">+${S.charges.length-3} autres charges</div>`:'');
+}
+
+let factFF='tous';
+function setFF(f,btn){
+  factFF=f;
+  document.querySelectorAll('#pg-cfact .tag').forEach(t=>{t.style.background='var(--warm)';t.style.color='var(--muted)';});
+  if(btn){btn.style.background='var(--sage)';btn.style.color='#fff';}
+  renderFacts();
+}
+function renderFacts(){
+  const q=(document.getElementById('fSch').value||'').toLowerCase();
+  let facts=[...S.factures].sort((a,b)=>b.date.localeCompare(a.date));
+  if(factFF==='impaye')facts=facts.filter(f=>f.stat==='impaye');
+  else if(factFF==='paye')facts=facts.filter(f=>f.stat==='paye');
+  if(q){facts=facts.filter(f=>{const p=gP(f.pid);return p&&(p.pre+' '+p.nom).toLowerCase().includes(q);});}
+  const list=document.getElementById('factL');
+  if(!facts.length){list.innerHTML=`<div class="es"><p>Aucune facture.</p></div>`;return;}
+  list.innerHTML=`<div class="card" style="padding:7px 13px">`+facts.map(f=>{
+    const p=gP(f.pid);
+    return`<div class="ir" onclick="togglePay('${f.id}')">
+      <div class="pb2 ${f.stat==='paye'?'p':'u'}">${f.stat==='paye'?'✓':'!'}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:.86rem">${p?p.pre+' '+p.nom:'—'}</div><div style="font-size:.72rem;color:var(--muted)">${f.type} · ${fD(f.date)} · ${f.mode}</div></div>
+      <div class="ia ${f.stat==='paye'?'p':'u'}">${fM(f.mnt)}</div>
+    </div>`;
+  }).join('')+`</div>`;
+}
+function togglePay(id){
+  const f=S.factures.find(x=>x.id===id);if(!f)return;
+  const p=gP(f.pid),ns=f.stat==='paye'?'impaye':'paye';
+  if(confirm(`Marquer comme ${ns==='paye'?'✅ Payé':'⚠️ Impayé'} — ${p?p.pre+' '+p.nom:''} — ${fM(f.mnt)} ?`)){f.stat=ns;saveS();renderFacts();renderCDash();}
+}
+function renderCharges(){
+  const tot=S.charges.reduce((s,c)=>s+parseFloat(c.mnt||0),0);
+  document.getElementById('chTot').textContent=fM(tot);
+  const list=document.getElementById('chList');
+  if(!S.charges.length){list.innerHTML=`<div style="text-align:center;color:var(--muted);font-size:.84rem;padding:14px">Aucune charge enregistrée</div>`;return;}
+  list.innerHTML=S.charges.map(c=>`<div class="chr">
+    <div><div style="font-weight:600;font-size:.87rem">${c.lbl}</div><div style="font-size:.71rem;color:var(--muted)">${c.cat} · ${c.frq}</div></div>
+    <div style="display:flex;align-items:center;gap:10px"><span style="font-weight:700">${fM(c.mnt)}/mois</span><button onclick="delCharge('${c.id}')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:1rem;padding:0">×</button></div>
+  </div>`).join('');
+}
+function renderStats(){
+  const now=new Date(),months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`,l:['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'][d.getMonth()]+' '+d.getFullYear()});}
+  const totalCA=S.factures.filter(f=>f.stat==='paye').reduce((s,f)=>s+parseFloat(f.mnt||0),0);
+  const totalIm=S.factures.filter(f=>f.stat==='impaye').reduce((s,f)=>s+parseFloat(f.mnt||0),0);
+  const totalCh=S.charges.reduce((s,c)=>s+parseFloat(c.mnt||0),0);
+  const byType={};S.factures.filter(f=>f.stat==='paye').forEach(f=>{byType[f.type]=(byType[f.type]||0)+parseFloat(f.mnt||0);});
+  document.getElementById('statsC').innerHTML=`
+    <div class="card dk" style="margin-bottom:12px">
+      <div style="font-size:.76rem;opacity:.7;margin-bottom:3px">CA total cumulé</div>
+      <div class="ba">${fM(totalCA)}</div>
+      <div style="font-size:.76rem;opacity:.6;margin-top:6px">Impayés : ${fM(totalIm)} · Charges/mois : ${fM(totalCh)}</div>
+    </div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-weight:700;font-size:.87rem;margin-bottom:11px">CA par type de séance</div>
+      ${Object.entries(byType).map(([type,ca])=>`<div class="mb"><div class="ml"><span style="font-size:.81rem">${type}</span><span style="font-weight:700;color:var(--gold)">${fM(ca)}</span></div><div class="mr"><div class="mf" style="width:${(ca/Math.max(totalCA,1)*100).toFixed(0)}%"></div></div></div>`).join('')}
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:.87rem;margin-bottom:11px">Résumé mensuel</div>
+      ${months.map(m=>{const ca=S.factures.filter(f=>getMonthKey(f.date)===m.k&&f.stat==='paye').reduce((s,f)=>s+parseFloat(f.mnt||0),0);const nb=S.factures.filter(f=>getMonthKey(f.date)===m.k).length;return`<div class="chr"><div><div style="font-weight:600;font-size:.84rem">${m.l}</div><div style="font-size:.71rem;color:var(--muted)">${nb} séances</div></div><div style="font-weight:700;color:var(--gold)">${fM(ca)}</div></div>`;}).join('')}
+    </div>`;
+}
+
+// ════ CRUD ════
+function savePat(){
+  const pre=document.getElementById('npPr').value.trim(),nom=document.getElementById('npNm').value.trim();
+  if(!pre||!nom){alert('Prénom et nom obligatoires');return;}
+  const type=document.getElementById('npTp').value;
+  const tc=type.includes('Sport')?'S':type.includes('Ostéo')?'O':'K';
+  const num=S.patients.filter(p=>p.dn&&p.dn.startsWith(tc)).length+1;
+  S.patients.push({id:'p'+Date.now(),pre,nom,dob:document.getElementById('npDb').value,sx:document.getElementById('npSx').value,tel:document.getElementById('npTl').value,motif:document.getElementById('npMt').value,ant:document.getElementById('npAt').value,type,dn:tc+'-'+String(num).padStart(3,'0')});
+  saveS();closeM('mPat');['npPr','npNm','npDb','npTl','npMt','npAt'].forEach(i=>document.getElementById(i).value='');
+  renderPts();renderHome();
+}
+function delPat(id){
+  if(!confirm('Supprimer ce dossier ? Action irréversible.'))return;
+  ['patients','rdvs','notes','prescriptions','factures'].forEach(k=>{S[k]=S[k].filter(x=>(x.id||x.pid)!==id&&x.pid!==id);});
+  S.patients=S.patients.filter(p=>p.id!==id);
+  saveS();showPg('patients');
+}
+function openRdvFor(id){popSel('rPt',id);setDef('rDt');openM('mRdv');}
+function saveRdv(){
+  const pid=document.getElementById('rPt').value,date=document.getElementById('rDt').value,h=document.getElementById('rHr').value;
+  if(!pid||!date||!h){alert('Patient, date et heure obligatoires');return;}
+  S.rdvs.push({id:'r'+Date.now(),pid,date,h,type:document.getElementById('rTp').value,dur:document.getElementById('rDr').value,tarif:parseFloat(document.getElementById('rTf').value)||0,notes:document.getElementById('rNt').value,stat:'confirmé'});
+  saveS();closeM('mRdv');['rTf','rNt'].forEach(i=>document.getElementById(i).value='');
+  renderAgenda();renderHome();
+}
+function handleVid(event){
+  const file=event.target.files[0];if(!file)return;
+  const r=new FileReader();r.onload=e=>{vidData=e.target.result;document.getElementById('eVidNm').textContent=file.name;};r.readAsDataURL(file);
+}
+function saveExo(){
+  const nom=document.getElementById('eNm').value.trim();if(!nom){alert('Nom obligatoire');return;}
+  S.exercices.push({id:'e'+Date.now(),nom,reg:document.getElementById('eRg').value,niv:document.getElementById('eNv').value,mus:document.getElementById('eMu').value,reps:document.getElementById('eRp').value,mat:document.getElementById('eMt').value,em:document.getElementById('eEm').value||'🏋️',desc:document.getElementById('eDsc').value,vid:vidData||null});
+  saveS();closeM('mExo');vidData=null;document.getElementById('eVidNm').textContent='Aucune vidéo sélectionnée';
+  ['eNm','eMu','eRp','eMt','eEm','eDsc'].forEach(i=>document.getElementById(i).value='');
+  renderExos();
+}
+function saveFact(){
+  const pid=document.getElementById('fPt').value,mnt=parseFloat(document.getElementById('fMt').value),date=document.getElementById('fDt').value;
+  if(!pid||!mnt||!date){alert('Patient, montant et date obligatoires');return;}
+  S.factures.push({id:'f'+Date.now(),pid,date,type:document.getElementById('fTp').value,mnt,mode:document.getElementById('fMd').value,stat:document.getElementById('fSt').value});
+  saveS();closeM('mFact');document.getElementById('fMt').value='';
+  renderFacts();renderCDash();
+}
+function saveCharge(){
+  const lbl=document.getElementById('chLb').value.trim(),mnt=parseFloat(document.getElementById('chMt').value);
+  if(!lbl||!mnt){alert('Libellé et montant obligatoires');return;}
+  S.charges.push({id:'c'+Date.now(),lbl,mnt,cat:document.getElementById('chCt').value,frq:document.getElementById('chFq').value});
+  saveS();closeM('mCh');['chLb','chMt'].forEach(i=>document.getElementById(i).value='');
+  renderCharges();renderCDash();
+}
+function delCharge(id){
+  if(!confirm('Supprimer cette charge ?'))return;
+  S.charges=S.charges.filter(c=>c.id!==id);saveS();renderCharges();renderCDash();
+}
+
+// ════ MODALS & UTILS ════
+function openM(id){document.getElementById(id).classList.add('on');}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.mo').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on');}));
+function cpTpl(el){
+  const t=el.innerText;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(showToast);
+  else{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast();}
+}
+function showToast(){const t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',2000);}
+
+// ════ INIT ════
+loadS();
+initDate();
+renderHome();
+</script>
+</body>
+</html>
