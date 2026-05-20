@@ -196,6 +196,11 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.4)}50%{box-shadow:0 0 0 13px rgba(192,57,43,0)}}
 .vb svg{width:26px;height:26px}
 
+/* SMART VOICE FAB */
+.fabv{position:fixed;bottom:74px;left:14px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--sage));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(193,127,62,.4);cursor:pointer;border:none;z-index:90;transition:all .18s}
+.fabv.rec{background:var(--red);animation:pulse 1.2s infinite}
+.fabv:active{transform:scale(.93)}.fabv svg{width:24px;height:24px}
+
 /* FAB */
 .fab{position:fixed;bottom:74px;right:14px;width:48px;height:48px;border-radius:50%;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(74,124,111,.4);cursor:pointer;border:none;z-index:90;transition:all .18s}
 .fab.ck{background:var(--gold)}.fab:active{transform:scale(.93)}.fab svg{width:21px;height:21px}
@@ -408,6 +413,33 @@ En cas de douleur, arrêtez et contactez-moi. Courage 💪</div>
 </div>
 
 <button class="fab" id="fab" onclick="fabAct()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="fabv" id="fabv" onclick="toggleSmartVoice()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+
+<!-- SMART VOICE MODAL -->
+<div class="mo" id="mSmartVoice"><div class="md">
+  <div class="mh"></div><div class="mt2">🎙️ Assistant Vocal Intelligent</div>
+  <div style="text-align:center;padding:14px 0;margin-bottom:13px">
+    <button class="vb" id="svBtn" onclick="toggleSmartRec()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div style="font-size:.78rem;color:var(--muted);margin-top:7px" id="svSt">Appuyez pour dicter</div>
+  </div>
+  <div class="dv"></div>
+  <div class="fg"><label class="fl">Transcription</label><textarea class="fta" id="svTxt" placeholder="La transcription apparaît ici…" style="min-height:120px;font-size:.85rem"></textarea></div>
+  <div class="hts" style="background:#f0f6f4;border:1.5px solid var(--border)">
+    <div style="font-weight:700;font-size:.78rem;color:var(--sage-d);margin-bottom:6px">💡 Exemples de commandes :</div>
+    <div style="font-size:.75rem;line-height:1.6">
+      • "Nouveau patient Mr BADAOUI Mohammed, rééducation post-opératoire tendon d'Achille"<br>
+      • "Séance du 15 janvier avec Sophie Martin, exercices de renforcement lombaire, 60€"<br>
+      • "Paiement reçu de 120€ de Ahmed Ali pour 2 séances"<br>
+      • "RDV demain à 14h avec Julie Bernard, ostéopathie"
+    </div>
+  </div>
+  <div class="fx" style="margin-top:6px">
+    <button class="btn bg bfw" onclick="closeM('mSmartVoice')">Annuler</button>
+    <button class="btn bp bfw" onclick="processSmartVoice()">Traiter avec IA</button>
+  </div>
+</div></div>
 
 <!-- ═══ MODALS ═══ -->
 <div class="mo" id="mPat"><div class="md">
@@ -476,8 +508,8 @@ En cas de douleur, arrêtez et contactez-moi. Courage 💪</div>
 <script>
 // ════ STATE ════
 const SK='kinesuivi_v3';
-let S={patients:[],rdvs:[],notes:[],exercices:[],prescriptions:[],factures:[],charges:[]};
-let curSp='soins',curPg='home',curCPg='cdash';
+let S={patients:[],rdvs:[],notes:[],exercices:[],prescriptions:[],factures:[],charges:[],payments:[]};
+let curSp='soins',curPg='home',curCPg='cdash',curDetId=null;
 let curReg='Tous',ff='tous',prescrPid=null,selExos=new Set(),vidData=null,pendImp=null;
 
 function loadS(){
@@ -654,6 +686,7 @@ function renderPts(f=''){
 function filterPts(){renderPts(document.getElementById('pSch').value);}
 
 function openDet(id){
+  curDetId=id;
   const p=gP(id);if(!p)return;
   const pN=S.notes.filter(n=>n.pid===id).sort((a,b)=>b.date.localeCompare(a.date));
   const pR=S.rdvs.filter(r=>r.pid===id).sort((a,b)=>b.date.localeCompare(a.date));
@@ -837,6 +870,168 @@ function confirmPrescr(){
 
 // ════ VOICE ════
 let recog=null,isRec=false;
+// SMART VOICE
+let smartRecog=null,smartIsRec=false;
+
+function toggleSmartVoice(){openM('mSmartVoice');}
+function toggleSmartRec(){
+  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){alert('Utilisez Chrome sur Android pour la dictée vocale.');return;}
+  smartIsRec?stopSmartRec():startSmartRec();
+}
+function startSmartRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  smartRecog=new SR();smartRecog.lang='fr-FR';smartRecog.continuous=true;smartRecog.interimResults=true;
+  const btn=document.getElementById('svBtn'),st=document.getElementById('svSt'),ta=document.getElementById('svTxt');
+  let ft=ta.value;
+  smartRecog.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)ft+=e.results[i][0].transcript+' ';else it+=e.results[i][0].transcript;}ta.value=ft+it;};
+  smartRecog.onerror=()=>stopSmartRec();smartRecog.onend=()=>{if(smartIsRec)stopSmartRec();};
+  smartRecog.start();smartIsRec=true;btn.classList.add('rec');st.textContent='🔴 Enregistrement… Parlez librement !';
+}
+function stopSmartRec(){if(smartRecog)smartRecog.stop();smartIsRec=false;document.getElementById('svBtn').classList.remove('rec');document.getElementById('svSt').textContent='✅ Terminé. Cliquez sur "Traiter avec IA".';}
+
+async function processSmartVoice(){
+  const txt=document.getElementById('svTxt').value.trim();
+  if(!txt){alert('Veuillez dicter ou écrire un texte.');return;}
+  
+  document.getElementById('svSt').textContent='⏳ Analyse en cours...';
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:800,
+        messages:[{role:"user",content:`Tu es un assistant pour kinésithérapeute. Analyse ce texte dicté et extrais TOUTES les informations structurées. Réponds UNIQUEMENT en JSON valide sans markdown:\\n{\\n  "actionType": "newPatient"|"newSession"|"newPayment"|"newRdv"|"mixed",\\n  "patient": {\\n    "firstName": "...",\\n    "lastName": "...",\\n    "dob": "YYYY-MM-DD" or null,\\n    "sex": "Homme"|"Femme"|"Autre" or null,\\n    "phone": null,\\n    "motif": "...",\\n    "antecedents": "...",\\n    "type": "Kinésithérapie"|"Ostéopathie"|"Sport & Performance"|"Rééducation"\\n  },\\n  "session": {\\n    "date": "YYYY-MM-DD" or null,\\n    "type": "...",\\n    "notes": "...",\\n    "price": number or null\\n  },\\n  "payment": {\\n    "amount": number,\\n    "date": "YYYY-MM-DD" or null,\\n    "method": "Espèces"|"CB"|"Virement"|"Chèque",\\n    "forSessions": number or null\\n  },\\n  "rdv": {\\n    "date": "YYYY-MM-DD" or null,\\n    "time": "HH:MM" or null,\\n    "type": "...",\\n    "duration": "60 min"\\n  },\\n  "existingPatientName": null or "Prénom Nom" si patient existe déjà\\n}\\n\\nTEXTE DICTÉ:\\n${txt}`}]})
+    });
+    if(!res.ok)throw new Error('Erreur API ('+res.status+')');
+    const d=await res.json();
+    const raw=d.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
+    const data=JSON.parse(raw);
+    
+    // Traiter les résultats
+    let msg='✅ Informations extraites :\\n';
+    if(data.actionType==='newPatient'||data.patient?.firstName){
+      msg+='👤 Nouveau patient: '+ (data.patient.firstName||'')+' '+(data.patient.lastName||'')+'\\n';
+      if(data.patient.motif)msg+='   Motif: '+data.patient.motif+'\\n';
+    }
+    if(data.session?.notes||data.session?.price){
+      msg+='📋 Séance: '+ (data.session.date||'Aujourd\'hui')+' - '+ (data.session.price||'?')+'€\\n';
+    }
+    if(data.payment?.amount){
+      msg+='💰 Paiement: '+data.payment.amount+'€';
+      if(data.payment.forSessions)msg+=' pour '+data.payment.forSessions+' séance(s)';
+      msg+='\\n';
+    }
+    if(data.rdv?.date){
+      msg+='📅 RDV: '+data.rdv.date+' à '+ (data.rdv.time||'?')+'\\n';
+    }
+    
+    // Sauvegarder dans un pending pour confirmation
+    window.smartVoiceData=data;
+    document.getElementById('svSt').textContent=msg.replace(/\\n/g,'\\n')+'\\n✅ Données prêtes à enregistrer';
+    
+    // Afficher les actions disponibles
+    let actions=[];
+    if(data.actionType==='newPatient'||data.patient?.firstName){
+      actions.push(`<button class="btn bp bfw" style="margin-top:9px" onclick="createPatientFromVoice()">Créer le patient</button>`);
+    }
+    if(data.session?.notes||data.session?.price){
+      const pid=data.existingPatientName?findPatientIdByName(data.existingPatientName):null;
+      if(pid||data.actionType==='newSession'){
+        actions.push(`<button class="btn bp bfw" style="margin-top:9px" onclick="createSessionFromVoice()">Enregistrer la séance</button>`);
+      }
+    }
+    if(data.payment?.amount){
+      actions.push(`<button class="btn bp bfw" style="margin-top:9px" onclick="createPaymentFromVoice()">Enregistrer le paiement</button>`);
+    }
+    if(data.rdv?.date){
+      actions.push(`<button class="btn bp bfw" style="margin-top:9px" onclick="createRdvFromVoice()">Créer le RDV</button>`);
+    }
+    
+    if(actions.length){
+      document.querySelector('#mSmartVoice .md').innerHTML+=`<div style="margin-top:13px;border-top:1px solid var(--border);padding-top:13px">${actions.join('')}</div>`;
+    }
+  }catch(e){
+    document.getElementById('svSt').textContent='❌ Erreur: '+e.message;
+  }
+}
+
+function findPatientIdByName(name){
+  if(!name)return null;
+  const parts=name.toLowerCase().split(' ');
+  return S.patients.find(p=>parts.every(pt=>p.pre.toLowerCase().includes(pt)||p.nom.toLowerCase().includes(pt)))?.id||null;
+}
+
+function createPatientFromVoice(){
+  const data=window.smartVoiceData;if(!data?.patient)return;
+  const p=data.patient;
+  const id='p'+Date.now();
+  S.patients.push({id,pre:p.firstName||'',nom:p.lastName||'',dob:p.dob||'',sx:p.sex||'Autre',tel:p.phone||'',motif:p.motif||'',ant:p.antecedents||'',type:p.type||'Kinésithérapie',dn:new Date().toLocaleDateString('fr-FR')});
+  saveS();closeM('mSmartVoice');
+  toast('✅ Patient créé: '+p.firstName+' '+p.lastName);
+  renderPts();renderHome();
+  // Si session aussi, la créer
+  if(data.session)createSessionFromVoice(id);
+}
+
+function createSessionFromVoice(forcedPid=null){
+  const data=window.smartVoiceData;if(!data)return;
+  let pid=forcedPid;
+  if(!pid&&data.existingPatientName)pid=findPatientIdByName(data.existingPatientName);
+  if(!pid&&data.patient?.firstName){
+    const p=S.patients.find(pat=>pat.pre.toLowerCase()===data.patient.firstName.toLowerCase());
+    if(p)pid=p.id;
+  }
+  if(!pid){alert('Patient non trouvé. Créez d\'abord le patient.');return;}
+  
+  const s=data.session||{};
+  let note=s.notes||'';
+  if(s.type)note=(note?note+'\\n':'')+'Type: '+s.type;
+  if(s.price)note=(note?note+'\\n':'')+'Prix: '+s.price+'€';
+  
+  S.notes.push({id:'n'+Date.now(),pid,date:s.date||tod(),type:s.type||'Séance',txt:note.trim()});
+  saveS();closeM('mSmartVoice');
+  toast('✅ Séance enregistrée');
+  if(curPg==='detail'&&curDetId===pid)openDet(pid);
+}
+
+function createPaymentFromVoice(){
+  const data=window.smartVoiceData;if(!data?.payment)return;
+  const pay=data.payment;
+  let pid=null;
+  if(data.existingPatientName)pid=findPatientIdByName(data.existingPatientName);
+  if(!pid&&data.patient?.firstName){
+    const p=S.patients.find(pat=>pat.pre.toLowerCase()===data.patient.firstName.toLowerCase());
+    if(p)pid=p.id;
+  }
+  if(!pid){alert('Patient non identifié pour ce paiement.');return;}
+  
+  S.payments.push({id:'pay'+Date.now(),pid,date:pay.date||tod(),amount:pay.amount,method:pay.method||'Espèces',paid:true,forSessions:pay.forSessions||1});
+  saveS();closeM('mSmartVoice');
+  toast('✅ Paiement enregistré: '+pay.amount+'€');
+  renderCDash();
+}
+
+function createRdvFromVoice(){
+  const data=window.smartVoiceData;if(!data?.rdv)return;
+  const r=data.rdv;
+  let pid=null;
+  if(data.existingPatientName)pid=findPatientIdByName(data.existingPatientName);
+  if(!pid&&data.patient?.firstName){
+    const p=S.patients.find(pat=>pat.pre.toLowerCase()===data.patient.firstName.toLowerCase());
+    if(p)pid=p.id;
+  }
+  if(!pid){alert('Patient non identifié pour ce RDV.');return;}
+  
+  S.rdvs.push({id:'r'+Date.now(),pid,date:r.date||tod(),h:r.time||'09:00',type:r.type||'Kinésithérapie',duree:r.duration||'60 min'});
+  saveS();closeM('mSmartVoice');
+  toast('✅ RDV créé pour le '+r.date);
+  renderHome();renderAgenda();
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  setTimeout(()=>t.style.display='none',2500);
+}
+
 function renderVoice(){
   const s=document.getElementById('vPat'),pv=s.value;
   s.innerHTML='<option value="">— Choisir —</option>'+S.patients.map(p=>`<option value="${p.id}">${p.pre} ${p.nom}</option>`).join('');
